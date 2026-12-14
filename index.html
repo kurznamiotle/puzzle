@@ -261,7 +261,7 @@ function tone(f,t0,d,v){if(!ac||!snd)return;const t=ac.currentTime+t0,o=ac.creat
 
 /* ---------- liczba elementów i losowanie obrazka ---------- */
 const COUNTS=[[12,'rozgrzewka'],[24,'łatwe'],[48,'średnie'],[80,'trudne'],[120,'mistrzowskie']];
-const PICS=['zamek', 'ogrody', 'wierzba', 'ciezarowka', 'sol', 'niedzica', 'traktor', 'mlyn', 'gdansk', 'bacowka', 'lesniczowka', 'przebisniegi', 'motyl', 'obraz-chrystus', 'ptaki', 'morskie-oko', 'pociag', 'samochod', 'jezioro-lodka', 'latarnia-morska', 'chata-bociany'];
+const PICS=['zamek', 'ogrody', 'wierzba', 'ciezarowka', 'sol', 'niedzica', 'traktor', 'mlyn', 'gdansk', 'bacowka', 'lesniczowka', 'przebisniegi', 'motyl', 'obraz-chrystus', 'ptaki', 'morskie-oko', 'pociag', 'samochod', 'jezioro-lodka', 'latarnia-morska', 'chata-bociany', 'pasieka', 'spizarnia', 'grzyby', 'wedkarstwo', 'junak', 'kolejka', 'pchli-targ', 'gabinet-szachy', 'gramofon', 'las-zwierzeta', 'warsztat', 'zegarmistrz', 'kordonek'];
 const POOL=[...PICS.map(id=>({type:'img',id})),...SCENES.map(s=>({type:'scene',id:s.id}))];
 let count=+(store.get('puzzle-count')||24);if(!COUNTS.some(c=>c[0]===count))count=24;
 function nextSrc(){
