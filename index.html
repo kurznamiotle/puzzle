@@ -60,6 +60,10 @@ button:focus-visible,.pic:focus-visible{outline:3px solid var(--acc);outline-off
 .steps{display:flex;gap:6px;margin:0 0 20px;flex-wrap:wrap}
 .steps i{flex:1 1 18px;height:12px;border-radius:6px;background:#ffffff26}
 .steps i.done{background:var(--acc)}.steps i.now{background:#fff8e8}
+#rotOpt{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin-top:14px;min-height:64px;border-radius:16px;border:2px solid var(--line);background:transparent;padding:8px 16px;text-align:left;font-size:20px}
+#rotOpt small{font-size:14px;font-weight:700;color:var(--muted)}
+#rotOpt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+#rotOpt[aria-pressed=true] small{color:var(--acc-ink)}
 #refresh{display:block;margin:6px auto 0;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid #cfe6da66;background:transparent;color:#cfe6da;font-weight:700;font-size:16px}
 #install{width:100%;min-height:60px;border:2px solid #fff8e8;border-radius:18px;background:transparent;color:#fff8e8;font-weight:800;font-size:20px;margin-bottom:14px}
 #picCount{position:absolute;top:12px;right:16px;color:#cfe6da;font-size:13px;font-weight:700;opacity:.8}
@@ -75,6 +79,7 @@ button:focus-visible,.pic:focus-visible{outline:3px solid var(--acc);outline-off
   <div class="panel">
     <h2>Ile elementów?</h2>
     <div class="counts" id="counts"></div>
+    <button id="rotOpt" aria-pressed="false"><b>Obracanie kawałków</b><small id="rotTxt">wyłączone</small></button>
   </div>
   <button id="install" class="hide">Zainstaluj grę na tablecie</button>
   <button id="start">Graj</button>
@@ -264,7 +269,8 @@ function audioInit(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioC
 function tone(f,t0,d,v){if(!ac||!snd)return;const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 
 /* ---------- liczba elementów i losowanie obrazka ---------- */
-const COUNTS=[[12,'rozgrzewka'],[24,'łatwe'],[48,'średnie'],[80,'trudne'],[120,'mistrzowskie']];
+const COUNTS=[[12,'rozgrzewka'],[24,'łatwe'],[48,'średnie'],[80,'trudne'],[120,'mistrzowskie'],[200,'ekspert']];
+let rotOn=store.get('puzzle-rot')==='1';
 const PICS=['dworzec-lesny', 'miasteczko-balony', 'dwuplatowiec', 'rafa-zolw', 'piekarnia', 'targ-rynek', 'dzialka', 'sad-jablka', 'straz-pozarna', 'stacja-roztoka', 'gabinet-morski', 'kuznia', 'targ-kwiatowy', 'chata-zima', 'port-rybacki', 'biblioteka', 'dynie-jesien', 'oranzeria', 'pracownia-witrazy', 'gabinet-podroznika', 'tramwaj-jesien', 'mineraly', 'zielarnia', 'szkutnik', 'kuchnia-babci', 'zabawki', 'pasieka-wiosna', 'jarmark-swiateczny', 'strych', 'flisacy', 'pasmanteria', 'krokusy', 'fotograf', 'przystan-jesien', 'introligator', 'wenecja', 'garncarz', 'kawiarnia-ciasto', 'szewc', 'port-zachod', 'ptaki-atlas', 'szklarnia-pomidory', 'balony', 'sklep-przyprawy', 'kanaly-miasteczko', 'piekarnia-zwierzat', 'latajace-wyspy', 'szklarnia-zielarki', 'lodowisko-zima', 'bednarz', 'malbork-jesien', 'lutnik', 'kwiaciarnia-wiosna', 'wagon-restauracyjny', 'festyn-lesny', 'port-foki', 'warsztat-krasnali', 'stacja-zalesie', 'targ-na-drzewach', 'przedzial-pociagu', 'warsztat-syreny', 'bacowka-oscypki', 'tlocznia-jablek', 'sklep-wiejski', 'wnetrze-starego-wiatraka', 'kamienny-most-jesienia', 'dawna-poczta-i-telegraf', 'dozynki-na-rynku', 'pracownia-krawiecka', 'sredniowieczny-zamek-na-wzgorzu', 'lesna-pracownia-zegarmistrza', 'letnie-regaty-przy-latarni', 'statek-parowy-na-lesnej-rzece', 'alpejska-wioska-czekolady', 'ogrod-botaniczny-wiosna', 'drewniany-kosciol-jesienia', 'pracownia-dmuchacza-szkla', 'kolejka-linowa-w-alpach', 'gabinet-kolekcjonera-map-i-globusow', 'nocny-jarmark-z-lampionami', 'plywajaca-szklarnia-na-stawie', 'nadmorska-stacja-kolejowa', 'lesna-poczta-w-pniu-drzewa', 'letni-festyn-wiejski', 'afrykanska-sawanna-zachod-slonca', 'japonia-kwitnace-wisnie-noca', 'retro-diner-route-66', 'wrak-statku-na-rafie-koralowej', 'liniowiec-retro-na-oceanie', 'futurystyczne-zielone-miasto-solarpunk', 'starozytne-miasto-w-dzungli', 'podwodne-krolestwo-syren', 'kraina-smokow-o-zachodzie-slonca', 'kosmiczna-stacja-i-targ-pod-kopula', 'marokanski-suk-przypraw', 'proba-generalna-w-operze', 'skandynawska-wioska-rybacka-lofoty', 'wykopaliska-archeologiczne-w-egipcie', 'pracownia-czekolady-i-pralin', 'warsztat-steampunkowego-wynalazcy', 'wiezowe-obserwatorium-astronomiczne', 'tajemniczy-ogrod-fairytale', 'szlifiernia-bursztynu', 'stara-drukarnia-i-zecernia', 'poranek-w-wiejskiej-stajni', 'piwnica-winiarska', 'oranzeria-kaktusow-i-sukulentow', 'plywajace-miasteczko-kotow-i-myszy', 'lesna-biblioteka-w-debie', 'zimowa-kolejka-parowa', 'wiosenny-piknik-zwierzat', 'podniebna-wyspa-ze-sterowcami', 'karnawal-w-wenecji', 'targ-tkanin-w-indiach', 'dzien-zmarlych-w-meksyku', 'muzeum-historii-naturalnej', 'mosty-wiszace-w-lesie-sekwojowym', 'piernikowy-zamek-i-slodka-kraina', 'wioska-pod-grzybami', 'festiwal-lampionow-w-tajlandii', 'podniebny-festiwal-latawcow', 'lewitujace-obserwatorium-maga'];
 const POOL=PICS.map(id=>({type:'img',id}));
 let count=+(store.get('puzzle-count')||24);if(!COUNTS.some(c=>c[0]===count))count=24;
@@ -288,7 +294,10 @@ function srcImg(src,cb){
 function savedGame(){let s=null;try{s=JSON.parse(store.get(KEY))}catch(e){}return s&&s.pc&&s.pc.length===s.cols*s.rows?s:null}
 $('counts').innerHTML=COUNTS.map(([n,t])=>`<button class="cnt" data-n="${n}" aria-pressed="false">${n}<small>${t}</small></button>`).join('');
 $('counts').addEventListener('click',e=>{const b=e.target.closest('.cnt');if(b){count=+b.dataset.n;store.set('puzzle-count',count);refreshMenu()}});
+function syncRot(){$('rotOpt').setAttribute('aria-pressed',rotOn);$('rotTxt').textContent=rotOn?'włączone: kawałki leżą obrócone, stuknij, by obrócić':'wyłączone'}
+$('rotOpt').onclick=()=>{rotOn=!rotOn;store.set('puzzle-rot',rotOn?'1':'0');syncRot()};
 function refreshMenu(){
+  syncRot();
   {const n=PICS.length;$('picCount').textContent=`${n} ${n===1?'obrazek':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'obrazki':'obrazków'}`}
   $('counts').querySelectorAll('.cnt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===count));
   const s=savedGame(),c=$('cont');$('start').textContent='Nowa układanka';
@@ -314,25 +323,26 @@ function edge(p,ax,ay,bx,by,t){
 }
 function makePA(land,W,H){return land?{x:-W*.55,y:-H*.12,w:W*2.1,h:H*1.24}:{x:-W*.1,y:-H*.08,w:W*1.2,h:H*2.15}}
 function newPuzzle(src,img,n){
-  const W=img.width,H=img.height,asp=W/H,cols=Math.max(2,Math.round(Math.sqrt(n*asp))),rows=Math.max(2,Math.round(n/cols)),rnd=()=>Math.random()<.5?1:-1;
+  const W=img.width,H=img.height,asp=W/H;let cols=2,rows=2,best=1e9;for(let c=2;c<=40;c++){const r=Math.max(2,Math.round(n/c)),sc2=Math.abs(c*r-n)/n+Math.abs(Math.log((W/c)/(H/r)))*.35;if(sc2<best){best=sc2;cols=c;rows=r}}const rnd=()=>Math.random()<.5?1:-1;
   const land=stage.clientWidth>=stage.clientHeight;
   build({src,cols,rows,land,
     Hs:Array.from({length:rows-1},()=>Array.from({length:cols},rnd)),
     Vs:Array.from({length:rows},()=>Array.from({length:cols-1},rnd)),
-    PA:makePA(land,W,H),ghost:false,edges:false},img);
+    PA:makePA(land,W,H),ghost:false,edges:false,rotate:rotOn},img);
+  if(rotOn)toast('Stuknij kawałek, aby go obrócić');
   save();
 }
 function build(o,img){
   const W=img.width,H=img.height,pw=W/o.cols,ph=H/o.rows,pad=Math.max(pw,ph)*.3;
-  S={src:o.src,img,W,H,cols:o.cols,rows:o.rows,pw,ph,pad,Hs:o.Hs,Vs:o.Vs,PA:o.PA,land:o.land!=null?!!o.land:o.PA.w/W>1.5,ghost:!!o.ghost,edges:!!o.edges,order:o.order?o.order.slice():null,pieces:[]};
+  S={src:o.src,img,W,H,cols:o.cols,rows:o.rows,pw,ph,pad,Hs:o.Hs,Vs:o.Vs,PA:o.PA,land:o.land!=null?!!o.land:o.PA.w/W>1.5,ghost:!!o.ghost,edges:!!o.edges,rotate:!!o.rotate,order:o.order?o.order.slice():null,pieces:[]};
   for(let r=0;r<o.rows;r++)for(let c=0;c<o.cols;c++){
     const t=r?-o.Hs[r-1][c]:0,b=r<o.rows-1?o.Hs[r][c]:0,l=c?-o.Vs[r][c-1]:0,rt=c<o.cols-1?o.Vs[r][c]:0;
     const path=new Path2D();path.moveTo(0,0);edge(path,0,0,pw,0,t);edge(path,pw,0,pw,ph,rt);edge(path,pw,ph,0,ph,b);edge(path,0,ph,0,0,l);path.closePath();
     const i=r*o.cols+c,q=o.pc?o.pc[i]:null;
-    S.pieces.push({i,r,c,x:q?q[0]:0,y:q?q[1]:0,placed:q?!!q[2]:false,g:q&&q[3]!=null?q[3]:i,path,edge:!r||!c||r===o.rows-1||c===o.cols-1,cv:null,fl:0});
+    S.pieces.push({i,r,c,x:q?q[0]:0,y:q?q[1]:0,placed:q?!!q[2]:false,g:q&&q[3]!=null?q[3]:i,rot:q?(q[4]||0):(o.rotate?Math.floor(Math.random()*4):0),path,edge:!r||!c||r===o.rows-1||c===o.cols-1,cv:null,fl:0});
   }
   if(!S.order||S.order.length!==S.pieces.length)S.order=S.pieces.map(p=>p.i);
-  if(!o.pc)scatter(S.pieces);
+  if(!o.pc){scatter(S.pieces)}
   kk=0;syncBtns();updProg();layout();
 }
 const grp=g=>S.pieces.filter(q=>q.g===g&&!q.placed);
@@ -387,32 +397,36 @@ function draw(){
   const {W,H,pw,ph,pad}=S,m=8/sc;
   g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-m,-m,W+2*m,H+2*m);g.fillStyle='#153b2d';g.fillRect(0,0,W,H);
   if(S.ghost){g.globalAlpha=.22;g.drawImage(S.img,0,0,W,H);g.globalAlpha=1}
-  const put=p=>g.drawImage(p.cv,p.x-pad,p.y-pad,pw+2*pad,ph+2*pad);
+  const put=p=>{if(!p.rot)return g.drawImage(p.cv,p.x-pad,p.y-pad,pw+2*pad,ph+2*pad);g.save();g.translate(p.x+pw/2,p.y+ph/2);g.rotate(p.rot*Math.PI/2);g.drawImage(p.cv,-pw/2-pad,-ph/2-pad,pw+2*pad,ph+2*pad);g.restore()};
   for(const p of S.pieces)if(p.placed)put(p);
   const dg=drag?drag.g:null,vis={};
   for(const i of S.order){const p=S.pieces[i];if(p.placed||p.g===dg)continue;if(vis[p.g]==null)vis[p.g]=visible(p);if(vis[p.g])put(p)}
   if(drag){const gp=drag.members;g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=26;g.shadowOffsetY=12;gp.forEach(put);g.restore();gp.forEach(put)}
   const now=performance.now();let anim=false;
-  for(const p of S.pieces)if(p.fl){const a=1-(now-p.fl)/650;if(a<=0){p.fl=0;continue}anim=true;g.save();g.translate(p.x,p.y);g.strokeStyle=`rgba(255,226,140,${a})`;g.lineWidth=7/sc;g.stroke(p.path);g.restore()}
+  for(const p of S.pieces)if(p.fl){const a=1-(now-p.fl)/650;if(a<=0){p.fl=0;continue}anim=true;g.save();g.translate(p.x+pw/2,p.y+ph/2);g.rotate((p.rot||0)*Math.PI/2);g.translate(-pw/2,-ph/2);g.strokeStyle=`rgba(255,226,140,${a})`;g.lineWidth=7/sc;g.stroke(p.path);g.restore()}
   if(anim)req();
 }
+const R90=(x,y,k)=>{k=((k%4)+4)%4;for(let i=0;i<k;i++)[x,y]=[-y,x];return[x,y]};
+function local(p,x,y){const cx=p.x+S.pw/2,cy=p.y+S.ph/2;const [lx,ly]=R90(x-cx,y-cy,-(p.rot||0));return[lx+S.pw/2,ly+S.ph/2]}
+function rotateGroup(G,pv){const {pw,ph}=S,px=pv.x+pw/2,py=pv.y+ph/2;G.forEach(q=>{const [dx,dy]=R90(q.x+pw/2-px,q.y+ph/2-py,1);q.x=px+dx-pw/2;q.y=py+dy-ph/2;q.rot=((q.rot||0)+1)%4})}
 function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]}
 const visible=p=>!p.placed&&(!S.edges||p.edge||grp(p.g).some(q=>q.edge));
 cv.addEventListener('pointerdown',e=>{
   if(!S||drag)return;audioInit();
   const [x,y]=toWorld(e);let found=-1;
-  for(let k=S.order.length-1;k>=0;k--){const p=S.pieces[S.order[k]];if(visible(p)&&hctx.isPointInPath(p.path,x-p.x,y-p.y)){found=k;break}}
+  for(let k=S.order.length-1;k>=0;k--){const p=S.pieces[S.order[k]];if(visible(p)&&hctx.isPointInPath(p.path,...local(p,x,y))){found=k;break}}
   if(found<0){let best=Math.max(S.pw,S.ph)*.6;for(let k=S.order.length-1;k>=0;k--){const p=S.pieces[S.order[k]];if(!visible(p))continue;const d=Math.hypot(p.x+S.pw/2-x,p.y+S.ph/2-y);if(d<best){best=d;found=k}}}
   if(found<0)return;
   const p=S.pieces[S.order[found]];toTop(p.g);
-  drag={g:p.g,members:S.order.map(i=>S.pieces[i]).filter(q=>q.g===p.g&&!q.placed),lx:x,ly:y,id:e.pointerId};
+  drag={g:p.g,p,members:S.order.map(i=>S.pieces[i]).filter(q=>q.g===p.g&&!q.placed),lx:x,ly:y,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:false,id:e.pointerId};
   try{cv.setPointerCapture(e.pointerId)}catch(_){}req();
 });
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const [x,y]=toWorld(e),dx=x-drag.lx,dy=y-drag.ly;drag.lx=x;drag.ly=y;drag.members.forEach(q=>{q.x+=dx;q.y+=dy});req()});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const [x,y]=toWorld(e),dx=x-drag.lx,dy=y-drag.ly;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10)drag.moved=true;drag.lx=x;drag.ly=y;drag.members.forEach(q=>{q.x+=dx;q.y+=dy});req()});
 function drop(e){
   if(!drag||e.pointerId!==drag.id)return;
-  const {pw,ph,rows,cols}=S,tol=Math.min(pw,ph)*.3,gid=drag.g,G=drag.members;drag=null;
-  if(G.some(p=>Math.hypot(p.x-p.c*pw,p.y-p.r*ph)<tol*1.35)){
+  const {pw,ph,rows,cols}=S,tol=Math.min(pw,ph)*.3,gid=drag.g,G=drag.members,d0=drag;drag=null;
+  if(S.rotate&&!d0.moved&&performance.now()-d0.t<450){rotateGroup(G,d0.p);tone(520,0,.06,.06)}
+  if(!G[0].rot&&G.some(p=>Math.hypot(p.x-p.c*pw,p.y-p.r*ph)<tol*1.35)){
     const now=performance.now();G.forEach(p=>{p.x=p.c*pw;p.y=p.r*ph;p.placed=true;p.fl=now});
     tone(880,0,.12,.14);tone(1320,.05,.16,.07);updProg();
     if(S.pieces.every(q=>q.placed))win();
@@ -423,8 +437,8 @@ function drop(e){
     let hit=false;const mem=grp(gid);
     outer:for(const p of mem)for(const [dr,dc] of [[0,1],[0,-1],[1,0],[-1,0]]){
       const r=p.r+dr,c=p.c+dc;if(r<0||c<0||r>=rows||c>=cols)continue;
-      const n=S.pieces[r*cols+c];if(n.placed||n.g===gid||!visible(n))continue;
-      const ex=n.x-dc*pw-p.x,ey=n.y-dr*ph-p.y;
+      const n=S.pieces[r*cols+c];if(n.placed||n.g===gid||!visible(n)||(n.rot||0)!==(p.rot||0))continue;
+      const [ox2,oy2]=R90(dc*pw,dr*ph,p.rot||0),ex=n.x-ox2-p.x,ey=n.y-oy2-p.y;
       if(Math.hypot(ex,ey)<tol){mem.forEach(q=>{q.x+=ex;q.y+=ey});const og=n.g;S.pieces.forEach(q=>{if(q.g===og)q.g=gid});joined=hit=true;break outer}
     }
     if(!hit)break;
@@ -440,7 +454,7 @@ function updProg(){const n=S.pieces.filter(p=>p.placed).length;$('prog').textCon
 function save(){
   if(!S||S.done)return;
   store.set(KEY,JSON.stringify({src:S.src,cols:S.cols,rows:S.rows,Hs:S.Hs,Vs:S.Vs,PA:S.PA,ghost:S.ghost,edges:S.edges,order:S.order,
-    land:S.land,pc:S.pieces.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.placed?1:0,p.g])}));
+    land:S.land,rotate:S.rotate,pc:S.pieces.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.placed?1:0,p.g,p.rot||0])}));
 }
 function win(){
   S.done=true;store.del(KEY);
