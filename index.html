@@ -60,6 +60,7 @@ button:focus-visible,.pic:focus-visible{outline:3px solid var(--acc);outline-off
 .steps{display:flex;gap:6px;margin:0 0 20px;flex-wrap:wrap}
 .steps i{flex:1 1 18px;height:12px;border-radius:6px;background:#ffffff26}
 .steps i.done{background:var(--acc)}.steps i.now{background:#fff8e8}
+#refresh{display:block;margin:6px auto 0;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid #cfe6da66;background:transparent;color:#cfe6da;font-weight:700;font-size:16px}
 #install{width:100%;min-height:60px;border:2px solid #fff8e8;border-radius:18px;background:transparent;color:#fff8e8;font-weight:800;font-size:20px;margin-bottom:14px}
 #picCount{position:absolute;top:12px;right:16px;color:#cfe6da;font-size:13px;font-weight:700;opacity:.8}
 .note{color:#cfe6da;font-size:14px;text-align:center;margin-top:16px}
@@ -78,6 +79,7 @@ button:focus-visible,.pic:focus-visible{outline:3px solid var(--acc);outline-off
   <button id="install" class="hide">Zainstaluj grę na tablecie</button>
   <button id="start">Graj</button>
   <p class="note">Obrazek jest za każdym razem niespodzianką.</p>
+  <button id="refresh" class="hide">Odśwież aplikację</button>
 </div>
 </section>
 
@@ -478,7 +480,23 @@ const standalone=()=>matchMedia('(display-mode: standalone),(display-mode: fulls
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;if(!standalone())$('install').classList.remove('hide')});
 window.addEventListener('appinstalled',()=>{$('install').classList.add('hide');promptEv=null});
 $('install').onclick=async()=>{if(!promptEv)return;promptEv.prompt();try{await promptEv.userChoice}catch(_){}promptEv=null;$('install').classList.add('hide')};
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){
+  const sw=navigator.serviceWorker;let reloading=false,wanted=false;
+  sw.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    $('refresh').classList.remove('hide');
+    const ask=m=>sw.ready.then(r=>{const t=sw.controller||r.active;if(t)t.postMessage(m)});
+    ask('precache');
+    sw.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='precached'&&wanted){wanted=false;$('refresh').disabled=false;$('refresh').textContent='Odśwież aplikację';toast(d.missing?`Pobrano nowe obrazki: ${d.got}`:'Wszystko aktualne');}});
+    sw.addEventListener('controllerchange',()=>{if(wanted&&!reloading){reloading=true;location.reload()}});
+    $('refresh').onclick=async()=>{
+      const b=$('refresh');b.disabled=true;b.textContent='Sprawdzam…';wanted=true;
+      try{await reg.update()}catch(_){}
+      if(reg.installing||reg.waiting){b.textContent='Pobieram nową wersję…';setTimeout(()=>{if(!reloading){reloading=true;location.reload()}},8000);return}
+      b.textContent='Pobieram obrazki…';ask('refresh');
+      setTimeout(()=>{if(wanted){wanted=false;b.disabled=false;b.textContent='Odśwież aplikację'}},120000);
+    };
+  }).catch(()=>{});
+}}catch(_){}
 }
 </script>
 </body>
